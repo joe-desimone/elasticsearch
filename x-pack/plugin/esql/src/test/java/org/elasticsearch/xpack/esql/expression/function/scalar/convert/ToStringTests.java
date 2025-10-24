@@ -29,6 +29,7 @@ import java.util.function.Supplier;
 
 import static org.elasticsearch.xpack.esql.core.util.SpatialCoordinateTypes.CARTESIAN;
 import static org.elasticsearch.xpack.esql.core.util.SpatialCoordinateTypes.GEO;
+import static org.hamcrest.Matchers.equalTo;
 
 public class ToStringTests extends AbstractScalarFunctionTestCase {
     public ToStringTests(@Name("TestCase") Supplier<TestCaseSupplier.TestCase> testCaseSupplier) {
@@ -169,6 +170,28 @@ public class ToStringTests extends AbstractScalarFunctionTestCase {
             agg -> new BytesRef(EsqlDataTypeConverter.aggregateMetricDoubleLiteralToString(agg)),
             List.of()
         );
+        // SOURCE type - test with simple JSON
+        suppliers.add(new TestCaseSupplier("SOURCE", List.of(DataType.SOURCE), () -> {
+            BytesRef sourceBytes = new BytesRef("{\"field\":\"value\"}");
+            return new TestCaseSupplier.TestCase(
+                List.of(new TestCaseSupplier.TypedData(sourceBytes, DataType.SOURCE, "source")),
+                "ToStringFromSourceEvaluator[srcBytes=Attribute[channel=0]]",
+                DataType.KEYWORD,
+                equalTo(EsqlDataTypeConverter.sourceToString(sourceBytes))
+            );
+        }));
+        // SOURCE type - test with complex nested JSON to ensure full document is returned
+        suppliers.add(new TestCaseSupplier("SOURCE with nested objects", List.of(DataType.SOURCE), () -> {
+            BytesRef sourceBytes = new BytesRef(
+                "{\"name\":\"test\",\"age\":30,\"nested\":{\"field1\":\"value1\",\"field2\":\"value2\"},\"array\":[1,2,3]}"
+            );
+            return new TestCaseSupplier.TestCase(
+                List.of(new TestCaseSupplier.TypedData(sourceBytes, DataType.SOURCE, "source")),
+                "ToStringFromSourceEvaluator[srcBytes=Attribute[channel=0]]",
+                DataType.KEYWORD,
+                equalTo(EsqlDataTypeConverter.sourceToString(sourceBytes))
+            );
+        }));
         return parameterSuppliersFromTypedDataWithDefaultChecks(true, suppliers);
     }
 

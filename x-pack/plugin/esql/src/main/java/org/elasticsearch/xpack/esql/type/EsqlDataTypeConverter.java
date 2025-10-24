@@ -841,6 +841,20 @@ public class EsqlDataTypeConverter {
         return new AggregateMetricDoubleBlockBuilder.AggregateMetricDoubleLiteral(min, max, sum, count);
     }
 
+    public static BytesRef sourceToString(BytesRef source) {
+        try {
+            var sourceArray = new org.elasticsearch.common.bytes.BytesArray(source);
+            org.elasticsearch.xcontent.XContentType xContentType = org.elasticsearch.common.xcontent.XContentHelper.xContentType(
+                sourceArray
+            );
+            // Convert to pretty-printed JSON
+            String json = org.elasticsearch.common.xcontent.XContentHelper.convertToJson(sourceArray, true, xContentType);
+            return new BytesRef(json);
+        } catch (IOException e) {
+            throw new IllegalStateException("error converting _source to JSON string", e);
+        }
+    }
+
     public enum EsqlConverter implements Converter {
 
         STRING_TO_DATE_PERIOD(x -> EsqlDataTypeConverter.parseTemporalAmount(x, DataType.DATE_PERIOD)),

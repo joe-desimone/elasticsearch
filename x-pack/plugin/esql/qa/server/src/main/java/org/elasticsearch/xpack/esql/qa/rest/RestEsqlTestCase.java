@@ -605,6 +605,41 @@ public abstract class RestEsqlTestCase extends ESRestTestCase {
         assertThat(deleteIndex(testIndexName() + "-2").isAcknowledged(), is(true)); // clean up
     }
 
+    public void testSourceMetadataWithToStringAndOtherFields() throws IOException {
+        // Test for bug where _source was filtered when other fields were accessed
+        var request = new Request("POST", "/" + testIndexName() + "/_doc/1");
+        request.addParameter("refresh", "true");
+        request.setJsonEntity("{\"name\":\"John\",\"age\":30,\"city\":\"NYC\",\"nested\":{\"field\":\"value\"}}");
+        assertEquals(201, client().performRequest(request).getStatusLine().getStatusCode());
+
+        // Query that accesses _source with TO_STRING along with other fields - should return FULL _source
+        var query = fromIndex() + " metadata _source | eval src_doc = TO_STRING(_source) | keep name, age, src_doc";
+        Map<String, Object> result = runEsql(requestObjectBuilder().query(query));
+        
+        var columns = List.of(
+            Map.of("name", "name", "type", "text"),
+            Map.of("name", "age", "type", "long"),
+            Map.of("name", "src_doc", "type", "keyword")
+        );
+
+        @SuppressWarnings("unchecked")
+        var values = (List<List<Object>>) result.get("values");
+        assertEquals(1, values.size());
+        var row = values.get(0);
+        assertEquals("John", row.get(0));
+        assertEquals(30, row.get(1));
+        
+        // The critical assertion: src_doc should contain the FULL source document, not just name and age
+        String srcDoc = (String) row.get(2);
+        assertThat(srcDoc, containsString("\"name\""));
+        assertThat(srcDoc, containsString("\"age\""));
+        assertThat(srcDoc, containsString("\"city\"")); // This would be missing with the bug
+        assertThat(srcDoc, containsString("\"NYC\"")); // This would be missing with the bug
+        assertThat(srcDoc, containsString("\"nested\"")); // This would be missing with the bug
+        assertThat(srcDoc, containsString("\"field\"")); // This would be missing with the bug
+        assertThat(srcDoc, containsString("\"value\"")); // This would be missing with the bug
+    }
+
     public void testErrorMessageForEmptyParams() throws IOException {
         ResponseException re = expectThrows(
             ResponseException.class,

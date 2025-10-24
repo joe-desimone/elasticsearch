@@ -34,7 +34,6 @@ The following metadata fields are available in {{esql}}:
 ## Usage and limitations
 
 - Metadata fields are only available when the data source is an index
-- The `_source` type is not supported by functions
 - Only the `FROM` command supports the `METADATA` directive
 - Once enabled, metadata fields work like regular index fields
 
@@ -84,3 +83,13 @@ FROM products METADATA _score
 :::{tip}
 Refer to [{{esql}} for search](docs-content://solutions/search/esql-for-search.md#esql-for-search-scoring) for more information on relevance scoring and how to use `_score` in your queries.
 :::
+
+### Using _source with functions
+
+The `_source` metadata field can be used with functions like `TO_STRING()` to convert the source document to a pretty-printed JSON string:
+
+```esql
+FROM my-index METADATA _source
+| LIMIT 1
+| EVAL src_doc = TO_STRING(_source)
+```

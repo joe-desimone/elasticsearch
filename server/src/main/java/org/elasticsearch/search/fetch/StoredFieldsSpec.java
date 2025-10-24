@@ -78,7 +78,11 @@ public record StoredFieldsSpec(
             mergedFields.addAll(other.requiredStoredFields);
         }
         Set<String> mergedSourcePaths;
-        if (this.sourcePaths.isEmpty() == false && other.sourcePaths.isEmpty() == false) {
+        // If either spec requires source with empty source paths, it means load the FULL source without filtering.
+        // This takes precedence over filtered source paths from other specs.
+        if ((this.requiresSource && this.sourcePaths.isEmpty()) || (other.requiresSource && other.sourcePaths.isEmpty())) {
+            mergedSourcePaths = Set.of(); // Empty means load full source
+        } else if (this.sourcePaths.isEmpty() == false && other.sourcePaths.isEmpty() == false) {
             mergedSourcePaths = new HashSet<>(this.sourcePaths);
             mergedSourcePaths.addAll(other.sourcePaths);
         } else if (this.sourcePaths.isEmpty() == false) {

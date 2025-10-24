@@ -4,6 +4,7 @@
 
 | field | result |
 | --- | --- |
+| _source | keyword |
 | aggregate_metric_double | keyword |
 | boolean | keyword |
 | cartesian_point | keyword |
