@@ -1667,6 +1667,12 @@ public class EsqlCapabilities {
          */
         ST_EXTENT_AGG_NULL_SUPPORT,
 
+        /**
+         * Support for FROM_SOURCE function to extract field values from _source without runtime field mapping.
+         * This allows querying unmapped fields directly from source with optional type conversion.
+         */
+        FROM_SOURCE,
+
         // Last capability should still have a comma for fewer merge conflicts when adding new ones :)
         // This comment prevents the semicolon from being on the previous capability when Spotless formats the file.
         ;

@@ -1,0 +1,42 @@
+// Test cases for TO_STRING with _source sub-field access
+
+simpleSourceSubField
+required_capability: source_subfield_extraction
+
+FROM employees METADATA _source
+| EVAL nested_value = TO_STRING(_source.first_name)
+| LIMIT 1
+| KEEP nested_value
+;
+
+nested_value:keyword
+Georgi
+;
+
+deeplyNestedSourceSubField
+required_capability: source_subfield_extraction
+
+FROM employees METADATA _source
+| EVAL dept = TO_STRING(_source.department.name)
+| LIMIT 1
+| KEEP dept
+;
+
+dept:keyword
+null
+;
+
+nullSourceSubField
+required_capability: source_subfield_extraction
+
+FROM employees METADATA _source
+| EVAL missing = TO_STRING(_source.nonexistent.field)
+| LIMIT 1
+| KEEP missing
+;
+
+missing:keyword
+null
+;
+
+

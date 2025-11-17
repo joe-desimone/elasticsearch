@@ -1,0 +1,85 @@
+// Test cases for FROM_SOURCE function
+//
+// NOTE: FROM_SOURCE is currently not fully implemented. These tests document the expected behavior
+// once the function is fully integrated with the physical planner and _source extraction.
+
+// Basic keyword field extraction
+// required_capability: from_source_function
+// 
+// FROM employees 
+// | EVAL dept_name = FROM_SOURCE("department", "keyword")
+// | WHERE dept_name == "Engineering"
+// | LIMIT 5
+// | KEEP first_name, dept_name
+// ;
+//
+// first_name:keyword | dept_name:keyword
+// Georgi             | Engineering
+// Bezalel            | Engineering
+// Parto              | Engineering
+// Chirstian          | Engineering
+// Kyoichi            | Engineering
+// ;
+
+// Extract integer field
+// required_capability: from_source_function
+//
+// FROM employees
+// | EVAL age = FROM_SOURCE("age", "integer")
+// | WHERE age > 30
+// | LIMIT 3
+// | KEEP first_name, age
+// | SORT first_name
+// ;
+//
+// first_name:keyword | age:integer
+// Alice              | 35
+// Bob                | 42
+// Charlie            | 31
+// ;
+
+// Extract nested object as JSON string
+// required_capability: from_source_function
+//
+// FROM employees
+// | EVAL contact_info = FROM_SOURCE("contact", "keyword")
+// | LIMIT 1
+// | KEEP first_name, contact_info
+// ;
+//
+// first_name:keyword | contact_info:keyword
+// Georgi             | {"email":"georgi@example.com","phone":"555-1234"}
+// ;
+
+// Extract unmapped boolean field
+// required_capability: from_source_function
+//
+// FROM logs
+// | EVAL is_error = FROM_SOURCE("error_flag", "boolean")
+// | WHERE is_error == true
+// | LIMIT 3
+// | KEEP message, is_error
+// ;
+//
+// message:keyword              | is_error:boolean
+// Connection timeout           | true
+// Failed to parse response     | true
+// Database unavailable         | true
+// ;
+
+// Extract date field
+// required_capability: from_source_function
+//
+// FROM events
+// | EVAL created = FROM_SOURCE("created_at", "date")
+// | WHERE created > "2024-01-01"
+// | LIMIT 2
+// | KEEP event_name, created
+// | SORT created
+// ;
+//
+// event_name:keyword | created:date
+// User Login         | 2024-01-15T10:30:00.000Z
+// Profile Updated    | 2024-02-20T14:45:00.000Z
+// ;
+
